@@ -6,6 +6,8 @@ import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 
 import { colors } from "@/src/theme";
+import { storage } from "@/src/utils/storage";
+import { INTRO_SEEN_KEY } from "@/src/data/videos";
 
 const WELCOME_IMAGE = require("../assets/images/tita-welcome.png");
 const SPLASH_DURATION = 1800;
@@ -31,8 +33,10 @@ export default function Welcome() {
       }),
     ]).start();
 
-    const timer = setTimeout(() => {
-      router.replace("/menu");
+    const seenPromise = storage.getItem<string>(INTRO_SEEN_KEY, "false");
+    const timer = setTimeout(async () => {
+      const seen = await seenPromise;
+      router.replace(seen === "true" ? "/menu" : "/intro");
     }, SPLASH_DURATION);
 
     return () => clearTimeout(timer);

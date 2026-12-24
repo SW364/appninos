@@ -9,6 +9,7 @@ import { useVideoPlayer, VideoView } from "expo-video";
 import { Image } from "expo-image";
 
 import { colors, fonts, spacing, radius } from "@/src/theme";
+import { INTRO_VIDEO_URI } from "@/src/data/videos";
 
 type Lesson = {
   id: string;
@@ -28,7 +29,7 @@ const LESSONS: Lesson[] = [
     emoji: "🎬",
     color: "#4A7DF0",
     bg: "#E8F1FC",
-    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_calcuverbs-app--7brv4vwj/artifacts/0fdc7b3bf4fa6fbc_WhatsApp%20Video%202026-12-23%20at%209.14.57%20PM.mp4",
+    uri: INTRO_VIDEO_URI,
   },
   {
     id: "v2",
