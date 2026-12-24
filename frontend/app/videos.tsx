@@ -28,7 +28,7 @@ const LESSONS: Lesson[] = [
     emoji: "🎬",
     color: "#4A7DF0",
     bg: "#E8F1FC",
-    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_b187af09-2f94-4495-a1c6-74e0a7d94717/artifacts/b7dbaeac3680cbca_WhatsApp%20Video%202026-12-23%20at%208.52.46%20PM.mp4",
+    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_calcuverbs-app--7brv4vwj/artifacts/0fdc7b3bf4fa6fbc_WhatsApp%20Video%202026-12-23%20at%209.14.57%20PM.mp4",
   },
   {
     id: "v2",
@@ -70,7 +70,7 @@ function VideoCard({ lesson }: { lesson: Lesson }) {
         testID={`video-player-${lesson.id}`}
         player={player}
         style={styles.video}
-        allowsFullscreen
+        fullscreenOptions={{ enable: true, orientation: "default", autoExitOnRotate: false }}
         allowsPictureInPicture
         nativeControls
       />
