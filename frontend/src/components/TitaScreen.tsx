@@ -13,7 +13,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
-import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { setAudioModeAsync } from "expo-audio";
+import { speak as deviceSpeak, stopSpeech } from "@/src/utils/tts";
 
 import { colors, fonts, spacing, radius } from "@/src/theme";
 import DragCarousel from "@/src/components/DragCarousel";
@@ -25,7 +26,6 @@ import { makeTitaReference } from "@/src/data/bilingual";
 import { useLanguage } from "@/src/context/LanguageContext";
 import { STRINGS, uiLangOf, MODULE_TITLES } from "@/src/i18n";
 
-const BACKEND = process.env.EXPO_PUBLIC_BACKEND_URL;
 
 type QtyT = { key: number; label: string };
 type ColorT = { name: string; hex: string };
@@ -81,7 +81,6 @@ export default function TitaScreen({ tense }: { tense: "present" | "past" }) {
 
   const titaRef = mixed ? makeTitaReference(lang) : null;
 
-  const player = useAudioPlayer(null);
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
@@ -109,15 +108,12 @@ export default function TitaScreen({ tense }: { tense: "present" | "past" }) {
     setRefCards(mixed ? makeTitaReference(lang).build(...args) : null);
   }, [build, tense, QTY, COLS, qty, color, objKey, mixed, lang]);
 
-  const speak = useCallback(
-    (text: string) => {
-      const uri = `${BACKEND}/api/tts?text=${encodeURIComponent(text)}`;
-      player.replace({ uri });
-      player.seekTo(0);
-      player.play();
-    },
-    [player],
-  );
+  const speak = useCallback((text: string) => {
+    // Uses the phone's own text-to-speech engine (no internet audio needed).
+    deviceSpeak(text, text);
+  }, []);
+
+  useEffect(() => () => stopSpeech(), []);
 
   const selectedObj = OBJS.find((o) => o.key === objKey)!;
   const catObjects = OBJS.filter((o) => o.category === cat);

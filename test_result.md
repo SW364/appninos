@@ -170,3 +170,14 @@ agent_communication:
 ##         -working: true
 ##         -agent: "main"
 ##         -comment: "Verified via screenshots: menu, module note creation with badge, module notes list, 3 videos."
+
+## Testing agent (device TTS via expo-speech/web) - run
+# - m1a/m1b: NO speak-* buttons exist (PracticeScreen renders verb emojis instead of SpeakButton when cfg.verbEmojis set - modules.ts:69,79). Nothing to speak; by code design.
+# - tita1/tita2: speak buttons present; texts + lang en-US correct; no /api/tts requests; no console errors/crashes.
+# - BUG: first tap after page load on a fresh page never calls speechSynthesis.speak (src/utils/tts.ts pickEnglishVoice -> Speech.getAvailableVoicesAsync awaits onvoiceschanged forever when 0 voices). Later taps work (voice cached as undefined).
+
+## Testing agent - device TTS re-test (m1a, m1b, tita1, tita2; 390x844; fresh load each)
+# - First tap on speak-affirmative recorded speechSynthesis.speak within 1.5s on all 4 pages; text matched visible sentence, lang en-US.
+# - speak-negative / speak-question matched visible sentences on all 4 pages.
+# - m1a/m1b: verb-emoji-affirmative/negative/question (👀) shown alongside speaker buttons.
+# - No /api/tts requests, no console errors, no page errors. m1a card layout OK (screenshot). Previous first-tap bug FIXED.

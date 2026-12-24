@@ -15,7 +15,8 @@ import { Ionicons } from "@expo/vector-icons";
 import { useRouter, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
-import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
+import { setAudioModeAsync } from "expo-audio";
+import { speak as deviceSpeak, stopSpeech } from "@/src/utils/tts";
 
 import { colors, fonts, spacing, radius } from "@/src/theme";
 import DragCarousel from "@/src/components/DragCarousel";
@@ -24,7 +25,6 @@ import { Sentence } from "@/src/data/verbs";
 import { MixedReference } from "@/src/data/bilingual";
 import { STRINGS } from "@/src/i18n";
 
-const BACKEND = process.env.EXPO_PUBLIC_BACKEND_URL;
 const cap = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
 
 type UIT = (typeof STRINGS)["en"];
@@ -132,7 +132,6 @@ export default function PracticeScreen(cfg: PracticeConfig) {
   const [cards, setCards] = useState<Trio | null>(null);
   const [refCards, setRefCards] = useState<Trio | null>(null);
 
-  const player = useAudioPlayer(null);
 
   useEffect(() => {
     setAudioModeAsync({ playsInSilentMode: true }).catch(() => {});
@@ -163,15 +162,12 @@ export default function PracticeScreen(cfg: PracticeConfig) {
     setRefCards(cfg.mixed ? cfg.mixed.build(s, k, verb) : null);
   }, [cfg, subj, opt, verb]);
 
-  const speak = useCallback(
-    (text: string) => {
-      const uri = `${BACKEND}/api/tts?text=${encodeURIComponent(text)}`;
-      player.replace({ uri });
-      player.seekTo(0);
-      player.play();
-    },
-    [player],
-  );
+  const speak = useCallback((text: string) => {
+    // Uses the phone's own text-to-speech engine (no internet audio needed).
+    deviceSpeak(text, text);
+  }, []);
+
+  useEffect(() => () => stopSpeech(), []);
 
   const base = cfg.divided
     ? verbTab === "regular"
@@ -296,14 +292,13 @@ export default function PracticeScreen(cfg: PracticeConfig) {
               ) : null}
               {cfg.verbEmojis ? (
                 <Text style={styles.bigEmoji} testID="verb-emoji-affirmative">{emoji}</Text>
-              ) : (
+              ) : null}
                 <SpeakButton
                   onPress={() => speak(cards.affirmative.full)}
                   color={colors.affirmative}
                   bg={colors.affirmativeBg}
                   testID="speak-affirmative"
                 />
-              )}
             </View>
 
             <View style={styles.row}>
@@ -324,14 +319,13 @@ export default function PracticeScreen(cfg: PracticeConfig) {
                 ) : null}
                 {cfg.verbEmojis ? (
                   <Text style={styles.smallEmoji} testID="verb-emoji-negative">{emoji}</Text>
-                ) : (
+                ) : null}
                   <SpeakButton
                     onPress={() => speak(cards.negative.full)}
                     color={colors.negative}
                     bg={colors.negativeBg}
                     testID="speak-negative"
                   />
-                )}
               </View>
 
               <View style={[styles.card, styles.cardHalf, { backgroundColor: colors.questionBg }]} testID="card-question">
@@ -351,14 +345,13 @@ export default function PracticeScreen(cfg: PracticeConfig) {
                 ) : null}
                 {cfg.verbEmojis ? (
                   <Text style={styles.smallEmoji} testID="verb-emoji-question">{emoji}</Text>
-                ) : (
+                ) : null}
                   <SpeakButton
                     onPress={() => speak(cards.question.full)}
                     color={colors.question}
                     bg={colors.questionBg}
                     testID="speak-question"
                   />
-                )}
               </View>
             </View>
           </View>
