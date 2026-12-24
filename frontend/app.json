@@ -2,7 +2,7 @@
   "expo": {
     "name": "CalcuVerbs TITA",
     "slug": "calcuverbstita",
-    "version": "1.0.0",
+    "version": "1.0.1",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
     "scheme": "calcuverbstita",
@@ -55,7 +55,7 @@
     "extra": {
       "router": {},
       "eas": {
-        "projectId": "4e9815b4-f91c-4717-a990-70da23173bc6"
+        "projectId": "a435a4bc-c9ac-4b81-a69e-041b6ecca033"
       }
     },
     "owner": "sw3644"
