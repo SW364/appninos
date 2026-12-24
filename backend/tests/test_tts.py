@@ -4,7 +4,7 @@ import time
 import pytest
 import requests
 
-BASE_URL = os.environ.get("EXPO_PUBLIC_BACKEND_URL", "https://find-estasaqui.preview.emergentagent.com").rstrip("/")
+BASE_URL = os.environ.get("EXPO_PUBLIC_BACKEND_URL", "https://calcuverbs-app--7brv4vwj.preview.emergentagent.com").rstrip("/")
 
 
 @pytest.fixture

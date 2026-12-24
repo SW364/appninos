@@ -141,9 +141,14 @@ export default function TitaScreen({ tense }: { tense: "present" | "past" }) {
             <Text style={styles.kicker}>{moduleLabel}</Text>
             <Text style={styles.headerTitle}>{title}</Text>
           </View>
-          <View style={styles.roundBtn}>
+          <Pressable
+            style={styles.roundBtn}
+            testID="module-notes-button"
+            accessibilityLabel="Notas del módulo"
+            onPress={() => router.push(`/notes?module=${tense === "present" ? "tita1" : "tita2"}` as any)}
+          >
             <Ionicons name="bookmark-outline" size={20} color={colors.primary} />
-          </View>
+          </Pressable>
         </View>
 
         {/* Mixed-mode indicator (small & discreet) */}

@@ -55,10 +55,17 @@ export default function Modules() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
+          <Pressable
+            style={styles.roundBtn}
+            testID="back-button"
+            onPress={() => (router.canGoBack() ? router.back() : router.replace("/menu"))}
+          >
+            <Ionicons name="arrow-back" size={22} color={colors.ink} />
+          </Pressable>
+          <View style={{ flex: 1 }} />
           <Pressable style={styles.roundBtn} testID="menu-button" onPress={() => setMenuOpen(true)}>
             <Ionicons name="menu" size={22} color={colors.ink} />
           </Pressable>
-          <View style={{ flex: 1 }} />
         </View>
 
         <Image
@@ -105,21 +112,6 @@ export default function Modules() {
               <Text style={styles.menuItemText}>{t.langEnglish}</Text>
               <Ionicons name="checkmark-circle" size={20} color={colors.primary} />
             </View>
-            <View style={styles.menuDivider} />
-            <Pressable
-              testID="menu-videos"
-              style={styles.menuItem}
-              onPress={() => {
-                setMenuOpen(false);
-                router.push("/videos");
-              }}
-            >
-              <View style={[styles.codeBadge, { backgroundColor: colors.negativeBg }]}>
-                <Ionicons name="play" size={14} color={colors.negative} />
-              </View>
-              <Text style={styles.menuItemText}>Videos</Text>
-              <Ionicons name="chevron-forward" size={18} color={colors.inkSoft} />
-            </Pressable>
           </View>
         </Pressable>
       </Modal>
@@ -174,7 +166,7 @@ const styles = StyleSheet.create({
   badgeText: { fontFamily: fonts.bold, fontSize: 11, color: "#fff" },
   menuBackdrop: { flex: 1, backgroundColor: "rgba(20,22,40,0.25)" },
   menuCard: {
-    position: "absolute", left: spacing.md, width: 264,
+    position: "absolute", right: spacing.md, width: 264,
     backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.sm,
     shadowColor: "#2A2E45", shadowOpacity: 0.2, shadowRadius: 16, shadowOffset: { width: 0, height: 8 }, elevation: 8,
   },

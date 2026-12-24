@@ -121,7 +121,7 @@ backend:
           comment: "Verified via external ingress: GET /api/ returns 200 with correct JSON. 5/5 tests passed."
         - working: true
           agent: "testing"
-          comment: "✅ VERIFIED: GET /api/ returns HTTP 200 with correct JSON response {'message': 'Grammar app API'}. Backend is accessible via external ingress URL (https://find-estasaqui.preview.emergentagent.com/api). Server logs confirm successful startup after .env restoration. No errors in backend logs."
+          comment: "✅ VERIFIED: GET /api/ returns HTTP 200 with correct JSON response {'message': 'Grammar app API'}. Backend is accessible via external ingress URL (https://calcuverbs-app--7brv4vwj.preview.emergentagent.com/api). Server logs confirm successful startup after .env restoration. No errors in backend logs."
 
   - task: "TTS endpoint GET /api/tts returns mp3 audio"
     implemented: true
@@ -158,3 +158,15 @@ agent_communication:
       message: "Restored missing .env files that caused backend crash. Please test backend only: (1) GET /api/ returns {\"message\":\"Grammar app API\"}; (2) GET /api/tts?text=I%20can%20cut. returns HTTP 200 with content-type audio/mpeg and non-empty body; (3) repeat same request to confirm caching still returns 200. Backend base URL is the external ingress with /api prefix."
     - agent: "testing"
       message: "✅ Backend testing complete. All 5 test cases passed: (1) Root endpoint returns correct JSON, (2) English TTS returns audio/mpeg with 10368 bytes, (3) Caching works - repeat request successful, (4) Spanish TTS works correctly with 16128 bytes, (5) Empty text validation returns 422 error as expected. OpenAI TTS integration via emergentintegrations is working correctly. Backend is fully functional and ready for deployment."
+
+## user_problem_statement: Main menu (Módulos, Videos, Mis Notas, calcuverbs.com) titled "CalcuVerbs T.I.T.A"; videos moved from hamburger to menu with 3 new videos (Introducción, 5 sentidos, Abeja Bee); module bookmark button opens module-scoped notes.
+## frontend:
+##   - task: "Main menu + notes per module + videos"
+##     implemented: true
+##     working: true
+##     file: "frontend/app/menu.tsx, notes.tsx, note/[id].tsx, videos.tsx, src/data/notes.ts"
+##     needs_retesting: false
+##     status_history:
+##         -working: true
+##         -agent: "main"
+##         -comment: "Verified via screenshots: menu, module note creation with badge, module notes list, 3 videos."

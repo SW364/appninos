@@ -32,7 +32,7 @@ export default function Welcome() {
     ]).start();
 
     const timer = setTimeout(() => {
-      router.replace("/home");
+      router.replace("/menu");
     }, SPLASH_DURATION);
 
     return () => clearTimeout(timer);

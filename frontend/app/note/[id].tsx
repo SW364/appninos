@@ -1,0 +1,170 @@
+import React, { useEffect, useRef, useState } from "react";
+import { View, Text, StyleSheet, Pressable, TextInput, Modal, ScrollView, KeyboardAvoidingView, Platform } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
+import { LinearGradient } from "expo-linear-gradient";
+import { Ionicons } from "@expo/vector-icons";
+import { useLocalSearchParams, useRouter } from "expo-router";
+import { StatusBar } from "expo-status-bar";
+
+import { colors, fonts, spacing, radius } from "@/src/theme";
+import { deleteNote, getNote, upsertNote, moduleLabel } from "@/src/data/notes";
+
+export default function NoteEditor() {
+  const { id, module: moduleParam } = useLocalSearchParams<{ id: string; module?: string }>();
+  const insets = useSafeAreaInsets();
+  const router = useRouter();
+  const [moduleId, setModuleId] = useState<string | undefined>(moduleParam);
+  const [title, setTitle] = useState("");
+  const [body, setBody] = useState("");
+  const [loaded, setLoaded] = useState(false);
+  const [exists, setExists] = useState(false);
+  const [confirm, setConfirm] = useState(false);
+  const [saved, setSaved] = useState(false);
+  const timer = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    getNote(id).then((n) => {
+      if (n) {
+        setTitle(n.title);
+        setBody(n.body);
+        setExists(true);
+        setModuleId(n.moduleId);
+      }
+      setLoaded(true);
+    });
+  }, [id]);
+
+  // Autosave shortly after typing stops (only once there is content).
+  useEffect(() => {
+    if (!loaded) return;
+    if (timer.current) clearTimeout(timer.current);
+    const empty = !title.trim() && !body.trim();
+    if (empty && !exists) return;
+    timer.current = setTimeout(() => {
+      if (empty) deleteNote(id).then(() => { setExists(false); setSaved(false); });
+      else upsertNote({ id, title: title.trim(), body, moduleId }).then(() => { setExists(true); setSaved(true); });
+    }, 500);
+    return () => {
+      if (timer.current) clearTimeout(timer.current);
+    };
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [title, body, loaded, id]);
+
+  const goBack = () => (router.canGoBack() ? router.back() : router.replace("/notes"));
+
+  const saveAndClose = async () => {
+    if (timer.current) clearTimeout(timer.current);
+    if (title.trim() || body.trim()) await upsertNote({ id, title: title.trim(), body, moduleId });
+    else await deleteNote(id);
+    goBack();
+  };
+
+  const remove = async () => {
+    setConfirm(false);
+    if (timer.current) clearTimeout(timer.current);
+    await deleteNote(id);
+    goBack();
+  };
+
+  return (
+    <LinearGradient colors={[colors.bgTop, colors.bgBottom]} style={[styles.flex, { paddingTop: insets.top + spacing.sm }]} testID="note-editor">
+      <StatusBar style="dark" />
+      <View style={styles.header}>
+        <Pressable style={styles.roundBtn} testID="note-back-button" onPress={saveAndClose}>
+          <Ionicons name="arrow-back" size={22} color={colors.ink} />
+        </Pressable>
+        <Text style={styles.status} testID="note-status">{saved ? "Guardado" : exists ? "" : "Nueva nota"}</Text>
+        {exists ? (
+          <Pressable style={styles.roundBtn} testID="note-delete-button" onPress={() => setConfirm(true)}>
+            <Ionicons name="trash-outline" size={20} color={colors.negative} />
+          </Pressable>
+        ) : (
+          <View style={styles.spacer} />
+        )}
+      </View>
+
+      <KeyboardAvoidingView style={styles.flex} behavior={Platform.OS === "ios" ? "padding" : "height"}>
+        <ScrollView
+          keyboardShouldPersistTaps="handled"
+          contentContainerStyle={[styles.content, { paddingBottom: insets.bottom + spacing.lg }]}
+        >
+          {moduleId && moduleLabel(moduleId) ? (
+            <View style={styles.modBadge} testID="note-module-badge">
+              <Ionicons name="bookmark" size={14} color="#4A7DF0" />
+              <Text style={styles.modBadgeText}>{`Nota de ${moduleLabel(moduleId)}`}</Text>
+            </View>
+          ) : null}
+          <View style={styles.paper}>
+            <TextInput
+              testID="note-title-input"
+              value={title}
+              onChangeText={(t) => { setTitle(t); setSaved(false); }}
+              placeholder="Título"
+              placeholderTextColor={colors.inkSoft}
+              style={styles.titleInput}
+              maxLength={120}
+              returnKeyType="next"
+            />
+            <View style={styles.divider} />
+            <TextInput
+              testID="note-body-input"
+              value={body}
+              onChangeText={(t) => { setBody(t); setSaved(false); }}
+              placeholder="Escribe tus apuntes aquí…"
+              placeholderTextColor={colors.inkSoft}
+              style={styles.bodyInput}
+              multiline
+              textAlignVertical="top"
+              scrollEnabled={false}
+            />
+          </View>
+        </ScrollView>
+      </KeyboardAvoidingView>
+
+      <Modal visible={confirm} transparent animationType="fade" onRequestClose={() => setConfirm(false)}>
+        <View style={styles.backdrop}>
+          <Pressable style={StyleSheet.absoluteFill} onPress={() => setConfirm(false)} />
+          <View style={[styles.sheet, { paddingBottom: insets.bottom + spacing.md }]} testID="delete-confirm-sheet">
+            <Text style={styles.sheetTitle}>¿Eliminar esta nota?</Text>
+            <Text style={styles.sheetMsg}>Esta acción no se puede deshacer.</Text>
+            <View style={styles.sheetRow}>
+              <Pressable testID="delete-cancel" style={[styles.sheetBtn, styles.sheetCancel]} onPress={() => setConfirm(false)}>
+                <Text style={styles.sheetCancelText}>Cancelar</Text>
+              </Pressable>
+              <Pressable testID="delete-confirm" style={[styles.sheetBtn, styles.sheetDelete]} onPress={remove}>
+                <Text style={styles.sheetDeleteText}>Eliminar</Text>
+              </Pressable>
+            </View>
+          </View>
+        </View>
+      </Modal>
+    </LinearGradient>
+  );
+}
+
+const shadow = { shadowColor: "#8A90A6", shadowOpacity: 0.15, shadowRadius: 10, shadowOffset: { width: 0, height: 4 }, elevation: 3 };
+
+const styles = StyleSheet.create({
+  flex: { flex: 1 },
+  header: { flexDirection: "row", alignItems: "center", paddingHorizontal: spacing.md, marginBottom: spacing.sm },
+  roundBtn: { width: 44, height: 44, borderRadius: 22, backgroundColor: colors.card, alignItems: "center", justifyContent: "center", ...shadow },
+  spacer: { width: 44 },
+  status: { flex: 1, textAlign: "center", fontFamily: fonts.bold, fontSize: 14, color: colors.inkSoft },
+  content: { paddingHorizontal: spacing.md, flexGrow: 1 },
+  modBadge: { flexDirection: "row", alignItems: "center", gap: 6, alignSelf: "flex-start", backgroundColor: "#E8F1FC", borderRadius: radius.pill, paddingHorizontal: 12, height: 30, marginBottom: spacing.sm },
+  modBadgeText: { fontFamily: fonts.extrabold, fontSize: 12, color: "#4A7DF0" },
+  paper: { flexGrow: 1, backgroundColor: colors.card, borderRadius: radius.lg, padding: spacing.md, minHeight: 420, ...shadow },
+  titleInput: { fontFamily: fonts.extrabold, fontSize: 22, color: colors.ink, paddingVertical: spacing.xs },
+  divider: { height: 1, backgroundColor: colors.border, marginVertical: spacing.sm },
+  bodyInput: { fontFamily: fonts.regular, fontSize: 16, lineHeight: 24, color: colors.ink, minHeight: 320, ...Platform.select({ web: { outlineStyle: "none" } as any, default: {} }) },
+  backdrop: { flex: 1, backgroundColor: "rgba(20,22,40,0.4)", justifyContent: "flex-end" },
+  sheet: { backgroundColor: colors.card, borderTopLeftRadius: radius.lg, borderTopRightRadius: radius.lg, padding: spacing.lg },
+  sheetTitle: { fontFamily: fonts.extrabold, fontSize: 20, color: colors.ink },
+  sheetMsg: { fontFamily: fonts.semibold, fontSize: 14, color: colors.inkSoft, marginTop: 4 },
+  sheetRow: { flexDirection: "row", gap: spacing.md, marginTop: spacing.lg },
+  sheetBtn: { flex: 1, height: 50, borderRadius: radius.pill, alignItems: "center", justifyContent: "center" },
+  sheetCancel: { backgroundColor: "#F1F3F9" },
+  sheetDelete: { backgroundColor: colors.negative },
+  sheetCancelText: { fontFamily: fonts.extrabold, fontSize: 16, color: colors.ink },
+  sheetDeleteText: { fontFamily: fonts.extrabold, fontSize: 16, color: "#fff" },
+});

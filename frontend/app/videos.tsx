@@ -23,21 +23,30 @@ type Lesson = {
 const LESSONS: Lesson[] = [
   {
     id: "v1",
-    title: "Lección 1",
-    subtitle: "Aprende inglés jugando",
+    title: "Introducción",
+    subtitle: "Bienvenidos a CalcuVerbs T.I.T.A",
     emoji: "🎬",
     color: "#4A7DF0",
     bg: "#E8F1FC",
-    uri: "https://customer-assets-39nsmqrw.emergentagent.net/job_find-estasaqui/artifacts/wgh53vsl_WhatsApp%20Video%202026-09-10%20at%208.04.13%20AM.mp4",
+    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_b187af09-2f94-4495-a1c6-74e0a7d94717/artifacts/b7dbaeac3680cbca_WhatsApp%20Video%202026-12-23%20at%208.52.46%20PM.mp4",
   },
   {
     id: "v2",
-    title: "Lección 2",
-    subtitle: "Aprende inglés jugando",
-    emoji: "🎥",
+    title: "5 sentidos",
+    subtitle: "See, touch, smell, taste, hear",
+    emoji: "👀",
     color: "#1FB6A6",
     bg: "#E4F6F3",
-    uri: "https://customer-assets-39nsmqrw.emergentagent.net/job_find-estasaqui/artifacts/ztuhpvrk_WhatsApp%20Video%202026-09-12%20at%208.40.45%20PM.mp4",
+    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_b187af09-2f94-4495-a1c6-74e0a7d94717/artifacts/f1fb6a025b767ae4_WhatsApp%20Video%202026-12-23%20at%208.52.47%20PM.mp4",
+  },
+  {
+    id: "v3",
+    title: "Abeja Bee",
+    subtitle: "Aprende inglés jugando",
+    emoji: "🐝",
+    color: "#EC4899",
+    bg: "#FCE7F1",
+    uri: "https://customer-assets-0z36b82j.emergentagent.net/job_b187af09-2f94-4495-a1c6-74e0a7d94717/artifacts/20c53189875c206c_WhatsApp%20Video%202026-12-23%20at%208.52.48%20PM.mp4",
   },
 ];
 
@@ -85,7 +94,7 @@ export default function Videos() {
         showsVerticalScrollIndicator={false}
       >
         <View style={styles.header}>
-          <Pressable style={styles.roundBtn} onPress={() => router.back()} testID="back-button">
+          <Pressable style={styles.roundBtn} onPress={() => (router.canGoBack() ? router.back() : router.replace("/menu"))} testID="back-button">
             <Ionicons name="arrow-back" size={22} color={colors.ink} />
           </Pressable>
           <View style={{ flex: 1 }} />

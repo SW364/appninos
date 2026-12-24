@@ -12,7 +12,7 @@ import {
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { LinearGradient } from "expo-linear-gradient";
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { useRouter, usePathname } from "expo-router";
 import { StatusBar } from "expo-status-bar";
 import * as Haptics from "expo-haptics";
 import { useAudioPlayer, setAudioModeAsync } from "expo-audio";
@@ -120,6 +120,7 @@ function SpeakButton({
 export default function PracticeScreen(cfg: PracticeConfig) {
   const insets = useSafeAreaInsets();
   const router = useRouter();
+  const pathname = usePathname();
 
   const [subj, setSubj] = useState(0);
   const [opt, setOpt] = useState(0);
@@ -201,9 +202,14 @@ export default function PracticeScreen(cfg: PracticeConfig) {
             <Text style={styles.kicker}>{cfg.moduleLabel}</Text>
             <Text style={styles.headerTitle}>{cfg.title}</Text>
           </View>
-          <View style={styles.roundBtn}>
+          <Pressable
+            style={styles.roundBtn}
+            testID="module-notes-button"
+            accessibilityLabel="Notas del módulo"
+            onPress={() => router.push(`/notes?module=${pathname.replace(/^\//, "")}` as any)}
+          >
             <Ionicons name="bookmark-outline" size={20} color={colors.primary} />
-          </View>
+          </Pressable>
         </View>
 
         {/* Mixed-mode indicator (small & discreet) */}
